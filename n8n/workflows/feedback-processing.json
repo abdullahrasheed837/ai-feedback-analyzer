@@ -1,0 +1,351 @@
+{
+  "name": "AI Feedback Processing Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "feedback-processed",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Feedback Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "feedback-processed"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "category-filter",
+              "leftValue": "={{ $json.data.category }}",
+              "rightValue": "bug",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "category-router",
+      "name": "Route by Category",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C1234567890",
+          "mode": "list",
+          "cachedResultName": "#general"
+        },
+        "text": "🐛 **New Bug Report**\n\n**Feedback:** {{ $node['Feedback Webhook'].json.data.text }}\n**Page:** {{ $node['Feedback Webhook'].json.data.page_url }}\n**Priority:** {{ $node['Feedback Webhook'].json.data.priority_score }}\n**Sentiment:** {{ $node['Feedback Webhook'].json.data.sentiment_score }}\n\n_Reported via AI Feedback Widget_",
+        "otherOptions": {}
+      },
+      "id": "slack-bug-notification",
+      "name": "Slack Bug Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "domain": "your-domain.atlassian.net",
+        "jqlQuery": "",
+        "resource": "issue",
+        "operation": "create",
+        "project": {
+          "__rl": true,
+          "value": "PROJ",
+          "mode": "list",
+          "cachedResultName": "Project Name"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "Bug",
+          "mode": "list",
+          "cachedResultName": "Bug"
+        },
+        "summary": "Bug Report: {{ $node['Feedback Webhook'].json.data.text.substring(0, 50) }}...",
+        "additionalFields": {
+          "description": {
+            "document": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "User Feedback: {{ $node['Feedback Webhook'].json.data.text }}"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Page URL: {{ $node['Feedback Webhook'].json.data.page_url }}"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Priority Score: {{ $node['Feedback Webhook'].json.data.priority_score }}"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Feedback ID: {{ $node['Feedback Webhook'].json.data.feedback_id }}"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "priority": {
+            "__rl": true,
+            "value": "High",
+            "mode": "list",
+            "cachedResultName": "High"
+          }
+        }
+      },
+      "id": "jira-bug-ticket",
+      "name": "Create Jira Bug",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "feature-filter",
+              "leftValue": "={{ $json.data.category }}",
+              "rightValue": "feature_request",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "feature-router",
+      "name": "Feature Request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 500]
+    },
+    {
+      "parameters": {
+        "notionApiVersion": "v1",
+        "resource": "page",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "value": "your-database-id",
+          "mode": "list",
+          "cachedResultName": "Feature Requests"
+        },
+        "title": "Feature Request: {{ $node['Feedback Webhook'].json.data.text.substring(0, 50) }}...",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Category",
+              "type": "select",
+              "selectValue": "Feature Request"
+            },
+            {
+              "key": "Priority",
+              "type": "number",
+              "numberValue": "={{ $node['Feedback Webhook'].json.data.priority_score }}"
+            },
+            {
+              "key": "Sentiment",
+              "type": "number",
+              "numberValue": "={{ $node['Feedback Webhook'].json.data.sentiment_score }}"
+            },
+            {
+              "key": "Page URL",
+              "type": "url",
+              "urlValue": "={{ $node['Feedback Webhook'].json.data.page_url }}"
+            }
+          ]
+        },
+        "blockUi": {
+          "blockValues": [
+            {
+              "type": "paragraph",
+              "richText": true,
+              "textContent": "={{ $node['Feedback Webhook'].json.data.text }}"
+            }
+          ]
+        }
+      },
+      "id": "notion-feature-request",
+      "name": "Add to Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "merge-paths",
+      "name": "Merge Paths",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [900, 360]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"processed\",\n  \"feedback_id\": \"{{ $node['Feedback Webhook'].json.data.feedback_id }}\",\n  \"actions_taken\": [\n    {% if $node['Slack Bug Alert'].json %}\n    \"slack_notification\",\n    {% endif %}\n    {% if $node['Create Jira Bug'].json %}\n    \"jira_ticket\",\n    {% endif %}\n    {% if $node['Add to Notion'].json %}\n    \"notion_entry\"\n    {% endif %}\n  ]\n}",
+        "options": {}
+      },
+      "id": "webhook-response",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1120, 360]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Feedback Webhook": {
+      "main": [
+        [
+          {
+            "node": "Route by Category",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Feature Request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Category": {
+      "main": [
+        [
+          {
+            "node": "Slack Bug Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Jira Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feature Request?": {
+      "main": [
+        [
+          {
+            "node": "Add to Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Bug Alert": {
+      "main": [
+        [
+          {
+            "node": "Merge Paths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Jira Bug": {
+      "main": [
+        [
+          {
+            "node": "Merge Paths",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Add to Notion": {
+      "main": [
+        [
+          {
+            "node": "Merge Paths",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Paths": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "your-instance-id"
+  },
+  "id": "feedback-processing-workflow",
+  "tags": ["feedback", "ai", "automation"]
+}

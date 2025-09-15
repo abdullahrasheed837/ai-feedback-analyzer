@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Feedback Widget Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        
+        .demo-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+        
+        .widget-config {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .widget-config h3 {
+            margin-top: 0;
+            color: #475569;
+        }
+        
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+        }
+        
+        .integration-example {
+            margin: 30px 0;
+        }
+        
+        .integration-example h4 {
+            color: #374151;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-content">
+        <h1>🤖 AI Feedback Widget Demo</h1>
+        <p>This is a demonstration of the AI Feedback Widget. The widget appears as a floating button in the bottom-right corner of the page.</p>
+        
+        <p>Try clicking the feedback button to see how it works!</p>
+        
+        <div class="widget-config">
+            <h3>🔧 Widget Configuration</h3>
+            <p>The widget is initialized with the following configuration:</p>
+            <pre><code>window.AIFeedbackConfig = {
+  apiKey: "demo_key_12345",
+  apiUrl: "http://localhost:8000",
+  position: "bottom-right",
+  collectEmail: true,
+  collectMetadata: true,
+  triggerText: "💬 Feedback",
+  theme: {
+    primaryColor: "#3B82F6",
+    textColor: "#1F2937",
+    backgroundColor: "#FFFFFF"
+  }
+};</code></pre>
+        </div>
+        
+        <div class="integration-example">
+            <h4>📝 How to integrate in your website:</h4>
+            
+            <p><strong>Step 1:</strong> Add the widget script to your HTML</p>
+            <pre><code>&lt;script src="https://cdn.aifeedback.com/widget.js"&gt;&lt;/script&gt;</code></pre>
+            
+            <p><strong>Step 2:</strong> Initialize with your API key</p>
+            <pre><code>&lt;script&gt;
+window.AIFeedbackConfig = {
+  apiKey: "your_api_key_here",
+  collectEmail: true,
+  position: "bottom-right"
+};
+&lt;/script&gt;</code></pre>
+            
+            <p><strong>Or initialize programmatically:</strong></p>
+            <pre><code>&lt;script&gt;
+const widget = window.initAIFeedbackWidget({
+  apiKey: "your_api_key_here",
+  theme: {
+    primaryColor: "#your-brand-color"
+  }
+});
+&lt;/script&gt;</code></pre>
+        </div>
+        
+        <div class="integration-example">
+            <h4>🎨 Customization Options:</h4>
+            <ul>
+                <li><strong>position:</strong> "bottom-right", "bottom-left", "top-right", "top-left"</li>
+                <li><strong>collectEmail:</strong> true/false - Show email input field</li>
+                <li><strong>collectMetadata:</strong> true/false - Collect page context</li>
+                <li><strong>triggerText:</strong> Custom text for the trigger button</li>
+                <li><strong>theme.primaryColor:</strong> Brand color for the widget</li>
+                <li><strong>theme.textColor:</strong> Text color</li>
+                <li><strong>theme.backgroundColor:</strong> Background color</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Widget Configuration -->
+    <script>
+        window.AIFeedbackConfig = {
+            apiKey: "demo_key_12345",
+            apiUrl: "http://localhost:8000",
+            position: "bottom-right",
+            collectEmail: true,
+            collectMetadata: true,
+            triggerText: "💬 Feedback",
+            placeholderText: "Tell us what you think about this demo...",
+            theme: {
+                primaryColor: "#3B82F6",
+                textColor: "#1F2937",
+                backgroundColor: "#FFFFFF"
+            }
+        };
+    </script>
+    
+    <!-- Widget Script -->
+    <script type="module" src="/src/widget.ts"></script>
+</body>
+</html>

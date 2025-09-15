@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Example Integration - AI Feedback Widget</title>
+    <style>
+        /* Sample website styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* Sample website header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* Sample content */
+        .content {
+            padding: 4rem 0;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        /* Example of how the widget appears */
+        .widget-preview {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .widget-trigger {
+            background: #3B82F6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .widget-trigger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+            background: #2563eb;
+        }
+        
+        .widget-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        .widget-content {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+        }
+        
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .widget-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #1f2937;
+        }
+        
+        .widget-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #9CA3AF;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+        }
+        
+        .widget-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .widget-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        
+        .widget-textarea:focus {
+            outline: none;
+            border-color: #3B82F6;
+        }
+        
+        .widget-email {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .widget-email:focus {
+            outline: none;
+            border-color: #3B82F6;
+        }
+        
+        .widget-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+        
+        .widget-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .widget-btn.cancel {
+            background: #F3F4F6;
+            color: #374151;
+        }
+        
+        .widget-btn.submit {
+            background: #3B82F6;
+            color: white;
+        }
+        
+        .widget-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .widget-success {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .widget-success p {
+            color: #10B981;
+            margin: 0;
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 640px) {
+            .widget-content {
+                margin: 20px;
+                width: calc(100% - 40px);
+            }
+            
+            .widget-trigger {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+        }
+        
+        /* Integration code display */
+        .integration-code {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+        }
+        
+        .code-comment {
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sample Website Content -->
+    <header class="header">
+        <div class="container">
+            <div class="hero">
+                <h1>🚀 My Awesome SaaS</h1>
+                <p>This is an example website showing how the AI Feedback Widget integrates seamlessly</p>
+            </div>
+        </div>
+    </header>
+    
+    <main class="content">
+        <div class="container">
+            <div class="card">
+                <h3>🎯 Widget Integration Example</h3>
+                <p>Notice the floating feedback button in the bottom-right corner? That's the AI Feedback Widget in action!</p>
+                <p>The widget is:</p>
+                <ul>
+                    <li>✅ Non-intrusive - appears as a small floating button</li>
+                    <li>✅ Customizable - matches your brand colors and style</li>
+                    <li>✅ Mobile-friendly - works perfectly on all devices</li>
+                    <li>✅ AI-powered - automatically categorizes and analyzes feedback</li>
+                </ul>
+            </div>
+            
+            <div class="features">
+                <div class="card">
+                    <h3>📝 Simple Integration</h3>
+                    <p>Just two lines of code to add to your website:</p>
+                    <div class="integration-code">
+<span class="code-comment">&lt;!-- Step 1: Include the widget script --&gt;</span>
+&lt;script src="https://cdn.aifeedback.com/widget.js"&gt;&lt;/script&gt;
+
+<span class="code-comment">&lt;!-- Step 2: Configure with your API key --&gt;</span>
+&lt;script&gt;
+window.AIFeedbackConfig = {
+  apiKey: "your_api_key_here",
+  position: "bottom-right",
+  collectEmail: true,
+  theme: {
+    primaryColor: "#3B82F6"
+  }
+};
+&lt;/script&gt;
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🤖 AI-Powered Analysis</h3>
+                    <p>Every piece of feedback is automatically:</p>
+                    <ul>
+                        <li>🏷️ Categorized (bug, feature, praise, etc.)</li>
+                        <li>😊 Sentiment analyzed (-1 to +1 scale)</li>
+                        <li>⚡ Priority scored based on urgency</li>
+                        <li>🔗 Clustered with similar feedback</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>🔄 Workflow Automation</h3>
+                    <p>Feedback automatically flows to your tools:</p>
+                    <ul>
+                        <li>💬 Slack notifications for urgent issues</li>
+                        <li>🎫 Jira tickets for bugs</li>
+                        <li>📝 Notion database for feature requests</li>
+                        <li>📊 Weekly reports to your team</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>📊 Real-time Dashboard</h3>
+                    <p>Monitor feedback with beautiful analytics:</p>
+                    <ul>
+                        <li>📈 Trends and sentiment over time</li>
+                        <li>🥧 Category breakdown charts</li>
+                        <li>🎯 Priority scoring insights</li>
+                        <li>📦 Feedback clustering analysis</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🎨 Customization Options</h3>
+                <p>The widget can be fully customized to match your brand:</p>
+                <div class="integration-code">
+window.AIFeedbackConfig = {
+  apiKey: "your_api_key",
+  position: "bottom-right",           <span class="code-comment">// bottom-left, top-right, top-left</span>
+  triggerText: "💬 Feedback",         <span class="code-comment">// Custom button text</span>
+  placeholderText: "Tell us...",      <span class="code-comment">// Custom placeholder</span>
+  collectEmail: true,                 <span class="code-comment">// Show email field</span>
+  collectMetadata: true,              <span class="code-comment">// Collect page context</span>
+  theme: {
+    primaryColor: "#your-brand-color", <span class="code-comment">// Button and accent color</span>
+    textColor: "#333333",             <span class="code-comment">// Text color</span>
+    backgroundColor: "#ffffff"        <span class="code-comment">// Modal background</span>
+  }
+};
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- This is the actual widget (simplified version for demo) -->
+    <div class="widget-preview">
+        <button class="widget-trigger" onclick="openFeedbackModal()">
+            💬 Feedback
+        </button>
+    </div>
+    
+    <!-- Widget Modal -->
+    <div class="widget-modal" id="feedbackModal" onclick="closeFeedbackModal(event)">
+        <div class="widget-content" onclick="event.stopPropagation()">
+            <div class="widget-header">
+                <h3>Share your feedback</h3>
+                <button class="widget-close" onclick="closeFeedbackModal()">&times;</button>
+            </div>
+            
+            <form class="widget-form" id="feedbackForm" onsubmit="submitFeedback(event)">
+                <textarea 
+                    class="widget-textarea" 
+                    placeholder="Tell us what you think about this demo..."
+                    required
+                ></textarea>
+                
+                <input 
+                    type="email" 
+                    class="widget-email" 
+                    placeholder="Your email (optional)"
+                />
+                
+                <div class="widget-actions">
+                    <button type="button" class="widget-btn cancel" onclick="closeFeedbackModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="widget-btn submit">
+                        Send Feedback
+                    </button>
+                </div>
+            </form>
+            
+            <div class="widget-success" id="successMessage">
+                <p>✅ Thank you for your feedback!</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Demo functionality (simplified)
+        function openFeedbackModal() {
+            document.getElementById('feedbackModal').style.display = 'flex';
+            // Focus on textarea after animation
+            setTimeout(() => {
+                document.querySelector('.widget-textarea').focus();
+            }, 100);
+        }
+        
+        function closeFeedbackModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('feedbackModal').style.display = 'none';
+            resetForm();
+        }
+        
+        function resetForm() {
+            document.getElementById('feedbackForm').style.display = 'flex';
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('feedbackForm').reset();
+        }
+        
+        function submitFeedback(event) {
+            event.preventDefault();
+            
+            // Show loading state (you'd make API call here)
+            const submitBtn = event.target.querySelector('.submit');
+            submitBtn.textContent = 'Sending...';
+            submitBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Show success message
+                document.getElementById('feedbackForm').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'block';
+                
+                // Auto-close after 2 seconds
+                setTimeout(() => {
+                    closeFeedbackModal();
+                    submitBtn.textContent = 'Send Feedback';
+                    submitBtn.disabled = false;
+                }, 2000);
+            }, 1000);
+        }
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeFeedbackModal();
+            }
+        });
+    </script>
+</body>
+</html>
